@@ -91,6 +91,337 @@
       ],
       "side_effects": "read",
       "operation": "salary_insights"
+    },
+    {
+      "id": "jobs.apply",
+      "reasoning": "low",
+      "label": "apply for a job",
+      "action": "create",
+      "target": "job_application",
+      "domain": "jobs",
+      "description": "Submit a job application for a specific posting, for example with Easy Apply or a saved resume.",
+      "examples": [
+        "Apply to this job for me",
+        "easy apply to the data analyst role at Infosys",
+        "submit my application for the Python developer opening",
+        "apply for the Java backend position with my latest resume",
+        "send my resume to the Google SDE job",
+        "I want to apply for this internship",
+        "use my saved resume to apply to the TCS role",
+        "can you apply to all three of these jobs",
+        "go ahead and submit the application",
+        "apply with my LinkedIn profile to the Amazon opening"
+      ],
+      "negative_examples": [
+        "find jobs I can apply to in Pune",
+        "did they see my application",
+        "write a cover letter for this job",
+        "how do I apply for a passport"
+      ],
+      "parameters": [
+        {"name": "role", "types": ["job_role"]},
+        {"name": "company", "types": ["company"]},
+        {"name": "skills", "types": ["technology"], "multiple": true},
+        {"name": "location", "types": ["location"]},
+        {"name": "employment_type", "types": ["employment_type"]}
+      ],
+      "side_effects": "write",
+      "requires_confirmation": true,
+      "operation": "apply_job",
+      "verify_hypotheses": ["The user wants to apply for a job."]
+    },
+    {
+      "id": "jobs.application_status",
+      "reasoning": "low",
+      "label": "check the status of a job application",
+      "action": "retrieve",
+      "target": "job_applications",
+      "domain": "jobs",
+      "description": "Status of job applications already sent: viewed, shortlisted, rejected, which resume was sent, the list of applied jobs.",
+      "examples": [
+        "Did the recruiter view my application?",
+        "what's the status of my application at Wipro",
+        "any update on the data scientist job I applied to?",
+        "show me the jobs I've applied for",
+        "has anyone looked at my Easy Apply application",
+        "which resume did I send for the Amazon role",
+        "was my application rejected",
+        "I applied last week and haven't heard back",
+        "open my job tracker",
+        "how many applications have I sent this month"
+      ],
+      "negative_examples": [
+        "apply to this job for me",
+        "where is my order",
+        "find new Python jobs"
+      ],
+      "parameters": [
+        {"name": "role", "types": ["job_role"]},
+        {"name": "company", "types": ["company"]},
+        {"name": "date", "types": ["date_range", "date"], "kind": "filter"}
+      ],
+      "side_effects": "read",
+      "operation": "application_status"
+    },
+    {
+      "id": "jobs.save_job",
+      "reasoning": "low",
+      "label": "save a job for later",
+      "action": "modify",
+      "target": "saved_jobs",
+      "domain": "jobs",
+      "description": "Save, bookmark or unsave a job posting, or move it in the job tracker.",
+      "examples": [
+        "Save this job for later",
+        "bookmark the React developer role at Flipkart",
+        "add this opening to my saved jobs",
+        "remove the Accenture job from my saved list",
+        "unsave this posting",
+        "keep this internship so I can apply tomorrow",
+        "move the Paytm job to interviewing in my tracker",
+        "save all of these jobs"
+      ],
+      "negative_examples": [
+        "save this document as a PDF",
+        "apply to this job",
+        "show my saved jobs"
+      ],
+      "parameters": [
+        {"name": "role", "types": ["job_role"]},
+        {"name": "company", "types": ["company"]}
+      ],
+      "side_effects": "write",
+      "operation": "save_job"
+    },
+    {
+      "id": "jobs.manage_alerts",
+      "reasoning": "low",
+      "label": "set up or change job alerts",
+      "action": "create",
+      "target": "job_alerts",
+      "domain": "jobs",
+      "description": "Create, change or turn off alerts that notify about new job postings matching a search.",
+      "examples": [
+        "Alert me when new Python jobs in Noida are posted",
+        "create a job alert for remote data analyst roles",
+        "notify me about new DevOps openings every week",
+        "turn off my job alerts",
+        "send me daily emails for Java jobs in Pune",
+        "stop sending me job alert emails",
+        "change my job alert to Bangalore instead of Delhi",
+        "let me know whenever a frontend developer job opens up at Google",
+        "I'm not getting my job alerts"
+      ],
+      "negative_examples": [
+        "set a reminder for my interview at 3pm",
+        "find Python jobs in Noida",
+        "remind me to call mom tomorrow"
+      ],
+      "parameters": [
+        {"name": "skills", "types": ["technology"], "multiple": true},
+        {"name": "role", "types": ["job_role"]},
+        {"name": "location", "types": ["location"]},
+        {"name": "company", "types": ["company"]},
+        {"name": "work_mode", "types": ["work_mode"], "kind": "filter"},
+        {"name": "employment_type", "types": ["employment_type"], "kind": "filter"}
+      ],
+      "side_effects": "write",
+      "operation": "manage_job_alerts"
+    },
+    {
+      "id": "jobs.job_match",
+      "reasoning": "medium",
+      "label": "check how well you match a job",
+      "action": "compare",
+      "target": "job_fit",
+      "domain": "jobs",
+      "description": "How well the user's skills, experience or resume fit a job, and which skills are missing.",
+      "examples": [
+        "Am I a good fit for this job?",
+        "how well do my skills match the data engineer role",
+        "what skills am I missing for this position",
+        "am I qualified for the senior Java developer opening",
+        "should I apply to this job with 2 years of experience",
+        "does my resume match this job description",
+        "which of these jobs suit my profile best",
+        "do I meet the requirements for the Microsoft internship",
+        "what's my chance of getting shortlisted for this role"
+      ],
+      "negative_examples": [
+        "find Python jobs that match my skills in Noida",
+        "compare iPhone 15 and Pixel 8",
+        "rewrite my resume"
+      ],
+      "parameters": [
+        {"name": "role", "types": ["job_role"]},
+        {"name": "company", "types": ["company"]},
+        {"name": "skills", "types": ["technology"], "multiple": true},
+        {"name": "experience", "types": ["experience"]}
+      ],
+      "side_effects": "read",
+      "operation": "job_match"
+    },
+    {
+      "id": "jobs.interview_prep",
+      "reasoning": "medium",
+      "label": "prepare for a job interview",
+      "action": "explain",
+      "target": "interview_prep",
+      "domain": "jobs",
+      "description": "Interview preparation: likely questions, mock interviews, how to answer, what a company's interview process is like.",
+      "examples": [
+        "What questions are asked in a Java developer interview?",
+        "help me prepare for my interview at Amazon",
+        "give me a mock interview for a data analyst role",
+        "how do I answer tell me about yourself",
+        "common HR interview questions for freshers",
+        "what is the interview process at TCS",
+        "how should I prepare for a system design round",
+        "ask me some Python interview questions",
+        "tips for my first job interview tomorrow"
+      ],
+      "negative_examples": [
+        "write a thank-you email to my interviewer",
+        "schedule an interview call for Monday",
+        "find Java jobs in Pune"
+      ],
+      "parameters": [
+        {"name": "role", "types": ["job_role"]},
+        {"name": "company", "types": ["company"]},
+        {"name": "skills", "types": ["technology"], "multiple": true},
+        {"name": "experience", "types": ["experience"]}
+      ],
+      "side_effects": "none",
+      "operation": "interview_prep"
+    },
+    {
+      "id": "jobs.company_insights",
+      "reasoning": "low",
+      "label": "learn about a company as an employer",
+      "action": "retrieve",
+      "target": "company_info",
+      "domain": "jobs",
+      "description": "What a company is like to work for: culture, reviews, size, benefits, whether it is verified or responds to applicants.",
+      "examples": [
+        "What is it like to work at Infosys?",
+        "employee reviews of Wipro",
+        "is this company verified",
+        "how responsive is this hirer",
+        "does Accenture offer work from home",
+        "tell me about the work culture at Zomato",
+        "how many employees does Swiggy have",
+        "what benefits does Deloitte give",
+        "is this recruiter legit or a scam"
+      ],
+      "negative_examples": [
+        "find jobs at Infosys",
+        "how much does Infosys pay a fresher",
+        "what is the interview process at TCS"
+      ],
+      "parameters": [
+        {"name": "company", "types": ["company"]},
+        {"name": "location", "types": ["location"]}
+      ],
+      "side_effects": "read",
+      "operation": "company_insights"
+    },
+    {
+      "id": "jobs.career_advice",
+      "reasoning": "medium",
+      "label": "get career advice",
+      "action": "plan",
+      "target": "career_path",
+      "domain": "jobs",
+      "description": "Career guidance: switching fields, which skills or certifications to learn, growth paths, gaps, negotiating offers.",
+      "examples": [
+        "How do I switch from testing to development?",
+        "what should I learn to become a data scientist",
+        "is an MBA worth it for my career",
+        "how can I get a job after a 2 year career gap",
+        "which certifications help a cloud engineer grow",
+        "should I take the higher paying offer or the better company",
+        "how do I negotiate my salary offer",
+        "what career options do I have after B.Com",
+        "how do I move from support into product management"
+      ],
+      "negative_examples": [
+        "find data scientist jobs in Pune",
+        "what is the average salary of a data scientist",
+        "make a travel plan for Goa"
+      ],
+      "parameters": [
+        {"name": "role", "types": ["job_role"]},
+        {"name": "skills", "types": ["technology"], "multiple": true},
+        {"name": "experience", "types": ["experience"]}
+      ],
+      "side_effects": "none",
+      "operation": "career_advice"
+    },
+    {
+      "id": "jobs.update_preferences",
+      "reasoning": "low",
+      "label": "update job-seeking preferences",
+      "action": "modify",
+      "target": "job_preferences",
+      "domain": "jobs",
+      "description": "Change job-search settings: open to work, preferred roles and locations, minimum pay, resume shared with recruiters, privacy of the search.",
+      "examples": [
+        "Mark me as open to work",
+        "let recruiters know I'm looking for a new job",
+        "set my minimum pay to 15 LPA",
+        "change my preferred location to Pune",
+        "add remote to my job preferences",
+        "hide my job search from my current employer",
+        "stop sharing my resume with recruiters",
+        "upload my new resume to my profile",
+        "remove the open to work badge"
+      ],
+      "negative_examples": [
+        "find remote jobs in Pune",
+        "change my password",
+        "update the document with the new numbers"
+      ],
+      "parameters": [
+        {"name": "role", "types": ["job_role"]},
+        {"name": "location", "types": ["location"]},
+        {"name": "work_mode", "types": ["work_mode"]},
+        {"name": "employment_type", "types": ["employment_type"]},
+        {"name": "salary", "types": ["money_constraint", "money"]}
+      ],
+      "side_effects": "write",
+      "operation": "update_job_preferences"
+    },
+    {
+      "id": "jobs.job_details",
+      "reasoning": "low",
+      "label": "get details about a job posting",
+      "action": "retrieve",
+      "target": "job_posting",
+      "domain": "jobs",
+      "description": "Details of one specific job posting: whether it is remote, pay, requirements, visa sponsorship, applicants, who posted it, when.",
+      "examples": [
+        "Is this job remote?",
+        "does this role offer visa sponsorship",
+        "how many people have applied to this job",
+        "when was this job posted",
+        "who posted this opening",
+        "what's the salary for this position",
+        "what are the requirements for this role",
+        "is this a promoted job",
+        "why am I seeing this job",
+        "is the Infosys opening still accepting applications"
+      ],
+      "negative_examples": [
+        "find remote Python jobs",
+        "what is the average salary of a Java developer",
+        "am I a good fit for this job"
+      ],
+      "parameters": [
+        {"name": "role", "types": ["job_role"]},
+        {"name": "company", "types": ["company"]}
+      ],
+      "side_effects": "read",
+      "operation": "job_details"
     }
   ],
   "gazetteers": {
