@@ -56,6 +56,15 @@
             "\\b(?:i|we)\\s*(?:'re|'m|are|am)\\s+(?:currently\\s+)?(?:hiring|recruiting)\\b",
             "^(?:please\\s+)?(?:help\\s+(?:me|us)\\s+)?(?:hire|recruit)\\b"
           ]
+        },
+        {
+          "name": "job_posting",
+          "label": "post or manage job openings as an employer",
+          "patterns": [
+            "\\b(?:post|publish|advertise|promote|boost)\\s+(?:a|an|the|our|my|this)?\\s*(?:new\\s+)?(?:job|opening|vacancy|position|role)s?\\b(?!\\s+alerts?\\b)",
+            "\\b(?:create|write|edit|close)\\s+(?:a|an|the|our|my)\\s+(?:new\\s+)?job\\s+(?:post|posting|ad|advert|listing)s?\\b",
+            "\\bjob\\s+(?:post|posting|ad|listing)s?\\s+for\\s+(?:my|our)\\s+(?:company|team|startup|business|firm)\\b"
+          ]
         }
       ]
     },
@@ -120,7 +129,7 @@
       ],
       "parameters": [
         {"name": "role", "types": ["job_role"]},
-        {"name": "company", "types": ["company"]},
+        {"name": "company", "types": ["company", "brand"]},
         {"name": "skills", "types": ["technology"], "multiple": true},
         {"name": "location", "types": ["location"]},
         {"name": "employment_type", "types": ["employment_type"]}
@@ -157,7 +166,7 @@
       ],
       "parameters": [
         {"name": "role", "types": ["job_role"]},
-        {"name": "company", "types": ["company"]},
+        {"name": "company", "types": ["company", "brand"]},
         {"name": "date", "types": ["date_range", "date"], "kind": "filter"}
       ],
       "side_effects": "read",
@@ -188,7 +197,7 @@
       ],
       "parameters": [
         {"name": "role", "types": ["job_role"]},
-        {"name": "company", "types": ["company"]}
+        {"name": "company", "types": ["company", "brand"]}
       ],
       "side_effects": "write",
       "operation": "save_job"
@@ -221,7 +230,7 @@
         {"name": "skills", "types": ["technology"], "multiple": true},
         {"name": "role", "types": ["job_role"]},
         {"name": "location", "types": ["location"]},
-        {"name": "company", "types": ["company"]},
+        {"name": "company", "types": ["company", "brand"]},
         {"name": "work_mode", "types": ["work_mode"], "kind": "filter"},
         {"name": "employment_type", "types": ["employment_type"], "kind": "filter"}
       ],
@@ -254,7 +263,7 @@
       ],
       "parameters": [
         {"name": "role", "types": ["job_role"]},
-        {"name": "company", "types": ["company"]},
+        {"name": "company", "types": ["company", "brand"]},
         {"name": "skills", "types": ["technology"], "multiple": true},
         {"name": "experience", "types": ["experience"]}
       ],
@@ -287,7 +296,7 @@
       ],
       "parameters": [
         {"name": "role", "types": ["job_role"]},
-        {"name": "company", "types": ["company"]},
+        {"name": "company", "types": ["company", "brand"]},
         {"name": "skills", "types": ["technology"], "multiple": true},
         {"name": "experience", "types": ["experience"]}
       ],
@@ -319,7 +328,7 @@
         "what is the interview process at TCS"
       ],
       "parameters": [
-        {"name": "company", "types": ["company"]},
+        {"name": "company", "types": ["company", "brand"]},
         {"name": "location", "types": ["location"]}
       ],
       "side_effects": "read",
@@ -418,7 +427,7 @@
       ],
       "parameters": [
         {"name": "role", "types": ["job_role"]},
-        {"name": "company", "types": ["company"]}
+        {"name": "company", "types": ["company", "brand"]}
       ],
       "side_effects": "read",
       "operation": "job_details"
@@ -475,6 +484,48 @@
       "remote": ["remote", "work from home", "wfh", "fully remote", "remotely"],
       "hybrid": ["hybrid"],
       "onsite": ["onsite", "on-site", "in office", "in-office", "work from office", "wfo"]
+    },
+    "company": {
+      "Google": ["google"],
+      "Amazon": ["amazon"],
+      "Infosys": ["infosys"],
+      "TCS": ["tcs", "tata consultancy services"],
+      "Wipro": ["wipro"],
+      "Accenture": ["accenture"],
+      "HCLTech": ["hcl", "hcltech", "hcl technologies"],
+      "Tech Mahindra": ["tech mahindra"],
+      "Cognizant": ["cognizant"],
+      "Capgemini": ["capgemini"],
+      "Deloitte": ["deloitte"],
+      "IBM": ["ibm"],
+      "Oracle": ["oracle"],
+      "Flipkart": ["flipkart"],
+      "Paytm": ["paytm"],
+      "Zomato": ["zomato"],
+      "Swiggy": ["swiggy"],
+      "Adobe": ["adobe"],
+      "Salesforce": ["salesforce"],
+      "Razorpay": ["razorpay"],
+      "Zoho": ["zoho"],
+      "Freshworks": ["freshworks"],
+      "PhonePe": ["phonepe"],
+      "Myntra": ["myntra"],
+      "Nykaa": ["nykaa"],
+      "Reliance": ["reliance", "reliance industries", "reliance jio", "jio"],
+      "HDFC Bank": ["hdfc", "hdfc bank"],
+      "ICICI Bank": ["icici", "icici bank"],
+      "LTIMindtree": ["ltimindtree", "mindtree"],
+      "Mphasis": ["mphasis"],
+      "Genpact": ["genpact"],
+      "KPMG": ["kpmg"],
+      "PwC": ["pwc"],
+      "Goldman Sachs": ["goldman sachs"],
+      "JPMorgan Chase": ["jpmorgan", "jp morgan", "jpmorgan chase"],
+      "Walmart": ["walmart"],
+      "Uber": ["uber"],
+      "Byju's": ["byju's", "byjus"],
+      "Info Edge": ["info edge", "naukri"],
+      "LinkedIn": ["linkedin"]
     },
     "employment_type": {
       "full-time": ["full time", "full-time", "fulltime", "permanent"],
