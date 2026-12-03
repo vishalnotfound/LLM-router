@@ -30,3 +30,26 @@
 {"id": "reg-030", "category": "unsupported_direction", "text": "Search for applicants with React skills", "expected": {"label": "unknown", "status": "unknown"}}
 {"id": "reg-031", "category": "unsupported_direction_control", "text": "who is hiring React engineers in Chennai", "expected": {"label": "jobs.search", "status": "success", "entities": {"skills": ["React"], "location": "Chennai"}}}
 {"id": "reg-032", "category": "unsupported_direction_control", "text": "I'm a candidate looking for Python jobs in Noida", "expected": {"label": "jobs.search", "status": "success", "entities": {"skills": ["Python"], "location": "Noida"}}}
+{"id": "reg-033", "category": "job_site", "text": "Easy apply to the frontend developer job at Swiggy", "expected": {"label": "jobs.apply", "status": "success", "entities": {"role": "frontend developer", "company": "Swiggy"}}}
+{"id": "reg-034", "category": "job_site", "text": "I'd like to apply for the TCS internship using my latest CV", "expected": {"label": "jobs.apply", "status": "success", "entities": {"company": "TCS", "employment_type": "internship"}}}
+{"id": "reg-035", "category": "job_site", "text": "Has the hiring manager seen my application for the Paytm role?", "expected": {"label": "jobs.application_status", "status": "success", "entities": {"company": "Paytm"}}}
+{"id": "reg-036", "category": "job_site", "text": "Did I get rejected from the Infosys job?", "expected": {"label": "jobs.application_status", "status": "success", "entities": {"company": "Infosys"}}}
+{"id": "reg-037", "category": "job_site", "text": "Save the Razorpay backend developer posting", "expected": {"label": "jobs.save_job", "entities": {"role": "backend developer", "company": "Razorpay"}}}
+{"id": "reg-038", "category": "job_site", "text": "Bookmark this job so I can come back to it", "expected": {"label": "jobs.save_job", "status": "success"}}
+{"id": "reg-039", "category": "job_site", "text": "Email me whenever remote React jobs show up", "expected": {"label": "jobs.manage_alerts", "status": "success", "entities": {"skills": ["React"]}, "filters": {"work_mode": "remote"}}}
+{"id": "reg-040", "category": "job_site", "text": "Set up a weekly alert for data analyst openings in Pune", "expected": {"label": "jobs.manage_alerts", "status": "success", "entities": {"role": "data analyst", "location": "Pune"}}}
+{"id": "reg-041", "category": "job_site", "text": "Am I qualified enough for the Google SDE role?", "expected": {"label": "jobs.job_match", "status": "success", "entities": {"role": "software engineer", "company": "Google"}}}
+{"id": "reg-042", "category": "job_site", "text": "Which skills do I lack for a machine learning engineer job?", "expected": {"label": "jobs.job_match", "status": "success", "entities": {"role": "machine learning engineer"}}}
+{"id": "reg-043", "category": "job_site", "text": "What kind of questions does Amazon ask in a data engineer interview?", "expected": {"label": "jobs.interview_prep", "status": "success", "entities": {"role": "data engineer", "company": "Amazon"}}}
+{"id": "reg-044", "category": "job_site", "text": "Do a mock HR interview with me", "expected": {"label": "jobs.interview_prep", "status": "success"}}
+{"id": "reg-045", "category": "job_site", "text": "Is Cognizant a good company to work for?", "expected": {"label": "jobs.company_insights", "status": "success", "entities": {"company": "Cognizant"}}}
+{"id": "reg-046", "category": "job_site", "text": "What do employees say about working at Flipkart?", "expected": {"label": "jobs.company_insights", "status": "success", "entities": {"company": "Flipkart"}}}
+{"id": "reg-047", "category": "job_site", "text": "How can I move from a non-tech background into software development?", "expected": {"label": "jobs.career_advice", "status": "success"}}
+{"id": "reg-048", "category": "job_site", "text": "Turn on open to work on my profile", "expected": {"label": "jobs.update_preferences"}}
+{"id": "reg-049", "category": "job_site", "text": "How many applicants does this job have?", "expected": {"label": "jobs.job_details", "status": "success"}}
+{"id": "reg-050", "category": "job_site", "text": "Does this position allow work from home?", "expected": {"label": "jobs.job_details"}}
+{"id": "reg-051", "category": "job_site_unsupported", "text": "Post a job for a Python developer on LinkedIn", "expected": {"label": "unknown", "status": "unknown"}}
+{"id": "reg-052", "category": "job_site_control", "text": "Find jobs at Infosys in Pune", "expected": {"label": "jobs.search", "status": "success", "entities": {"location": "Pune"}}}
+{"id": "reg-053", "category": "job_site_control", "text": "Write a cover letter for the Amazon data analyst job", "expected": {"label": "document.create", "status": "success"}}
+{"id": "reg-054", "category": "job_site_control", "text": "Remind me about my interview at 3pm tomorrow", "expected": {"label": "planning.schedule_event"}}
+{"id": "reg-055", "category": "job_site_control", "text": "Mute notifications for an hour", "expected": {"label": "unknown"}}
