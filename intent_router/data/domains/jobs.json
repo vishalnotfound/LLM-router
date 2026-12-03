@@ -118,7 +118,7 @@
         "I want to apply for this internship",
         "use my saved resume to apply to the TCS role",
         "can you apply to all three of these jobs",
-        "go ahead and submit the application",
+        "apply for the UX designer job posted by Nykaa",
         "apply with my LinkedIn profile to the Amazon opening"
       ],
       "negative_examples": [
@@ -137,6 +137,17 @@
       "side_effects": "write",
       "requires_confirmation": true,
       "operation": "apply_job",
+      "unsupported_variants": [
+        {
+          "name": "job_posting",
+          "label": "post or manage job openings as an employer",
+          "patterns": [
+            "\\b(?:post|publish|advertise|promote|boost)\\s+(?:a|an|the|our|my|this)?\\s*(?:new\\s+)?(?:job|opening|vacancy|position|role)s?\\b(?!\\s+alerts?\\b)",
+            "\\b(?:create|write|edit|close)\\s+(?:a|an|the|our|my)\\s+(?:new\\s+)?job\\s+(?:post|posting|ad|advert|listing)s?\\b",
+            "\\bjob\\s+(?:post|posting|ad|listing)s?\\s+for\\s+(?:my|our)\\s+(?:company|team|startup|business|firm)\\b"
+          ]
+        }
+      ],
       "verify_hypotheses": ["The user wants to apply for a job."]
     },
     {
@@ -153,11 +164,11 @@
         "any update on the data scientist job I applied to?",
         "show me the jobs I've applied for",
         "has anyone looked at my Easy Apply application",
-        "which resume did I send for the Amazon role",
+        "what did I send with my Amazon application",
         "was my application rejected",
         "I applied last week and haven't heard back",
         "open my job tracker",
-        "how many applications have I sent this month"
+        "count the job applications I sent in March"
       ],
       "negative_examples": [
         "apply to this job for me",
@@ -181,12 +192,13 @@
       "domain": "jobs",
       "description": "Save, bookmark or unsave a job posting, or move it in the job tracker.",
       "examples": [
-        "Save this job for later",
+        "Save this job opening to view later",
         "bookmark the React developer role at Flipkart",
         "add this opening to my saved jobs",
         "remove the Accenture job from my saved list",
         "unsave this posting",
-        "keep this internship so I can apply tomorrow",
+        "save the Swiggy data analyst posting",
+        "save this job posting to my list",
         "move the Paytm job to interviewing in my tracker",
         "save all of these jobs"
       ],
@@ -213,13 +225,13 @@
       "examples": [
         "Alert me when new Python jobs in Noida are posted",
         "create a job alert for remote data analyst roles",
-        "notify me about new DevOps openings every week",
-        "turn off my job alerts",
+        "create a weekly job alert for DevOps openings",
+        "delete my Python job alert",
         "send me daily emails for Java jobs in Pune",
-        "stop sending me job alert emails",
+        "switch my Java job alert from daily to weekly emails",
         "change my job alert to Bangalore instead of Delhi",
         "let me know whenever a frontend developer job opens up at Google",
-        "I'm not getting my job alerts"
+        "set up a job alert for internships in Hyderabad"
       ],
       "negative_examples": [
         "set a reminder for my interview at 3pm",
@@ -251,7 +263,7 @@
         "what skills am I missing for this position",
         "am I qualified for the senior Java developer opening",
         "should I apply to this job with 2 years of experience",
-        "does my resume match this job description",
+        "does my experience match this job description",
         "which of these jobs suit my profile best",
         "do I meet the requirements for the Microsoft internship",
         "what's my chance of getting shortlisted for this role"
@@ -280,14 +292,14 @@
       "description": "Interview preparation: likely questions, mock interviews, how to answer, what a company's interview process is like.",
       "examples": [
         "What questions are asked in a Java developer interview?",
-        "help me prepare for my interview at Amazon",
+        "help me prepare for an Amazon interview",
         "give me a mock interview for a data analyst role",
         "how do I answer tell me about yourself",
         "common HR interview questions for freshers",
         "what is the interview process at TCS",
         "how should I prepare for a system design round",
         "ask me some Python interview questions",
-        "tips for my first job interview tomorrow"
+        "how to crack a first job interview as a fresher"
       ],
       "negative_examples": [
         "write a thank-you email to my interviewer",
@@ -316,7 +328,7 @@
         "employee reviews of Wipro",
         "is this company verified",
         "how responsive is this hirer",
-        "does Accenture offer work from home",
+        "is the work-life balance good at Accenture",
         "tell me about the work culture at Zomato",
         "how many employees does Swiggy have",
         "what benefits does Deloitte give",
@@ -351,7 +363,8 @@
         "should I take the higher paying offer or the better company",
         "how do I negotiate my salary offer",
         "what career options do I have after B.Com",
-        "how do I move from support into product management"
+        "how do I move from support into product management",
+        "should I learn Java or Python for a better career"
       ],
       "negative_examples": [
         "find data scientist jobs in Pune",
@@ -382,7 +395,7 @@
         "add remote to my job preferences",
         "hide my job search from my current employer",
         "stop sharing my resume with recruiters",
-        "upload my new resume to my profile",
+        "show recruiters that I prefer hybrid roles",
         "remove the open to work badge"
       ],
       "negative_examples": [
@@ -417,6 +430,8 @@
         "what's the salary for this position",
         "what are the requirements for this role",
         "is this a promoted job",
+        "does this role allow working from home",
+        "is this position full-time or contract",
         "why am I seeing this job",
         "is the Infosys opening still accepting applications"
       ],
