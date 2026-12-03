@@ -252,7 +252,7 @@ def load_gazetteers(path: Path, extra: dict[str, dict[str, list[str]]] | None = 
 def build_pipeline(gazetteers: dict[str, dict[str, list[str]]], known_words: set[str] | None = None) -> ExtractionPipeline:
     # Words that must never be read as place or person names.
     non_place_words = set()
-    for gname in ("technology", "natural_language", "brand", "product", "document_type"):
+    for gname in ("technology", "natural_language", "brand", "product", "document_type", "company"):
         for canonical, aliases in gazetteers.get(gname, {}).items():
             non_place_words.update(a.lower() for a in aliases)
             non_place_words.add(canonical.lower())
