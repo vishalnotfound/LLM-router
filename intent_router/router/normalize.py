@@ -85,6 +85,7 @@ MASK_PLACEHOLDERS = {
     "location": "the city",
     "technology": "programming",
     "person": "someone",
+    "company": "the company",
     "email": "an email address",
     "url": "a link",
     "phone": "a phone number",
