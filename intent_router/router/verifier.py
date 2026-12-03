@@ -67,8 +67,10 @@ class NliVerifier:
 
     name = "nli"
 
-    def __init__(self, model, *, contradiction: float = 0.5, entailment: float = 0.5, max_chars: int = 500):
+    def __init__(self, model, *, model_name: str = "nli", contradiction: float = 0.5, entailment: float = 0.5,
+                 max_chars: int = 500):
         self.model = model
+        self.model_name = model_name
         self.contradiction = contradiction
         self.entailment = entailment
         self.max_chars = max_chars
@@ -125,5 +127,5 @@ def build_verifier(settings) -> ActionVerifier:
             f"python scripts/download_models.py --verifier  (or set ROUTER_VERIFIER=none). Original error: {exc}"
         ) from exc
     log.info("Loaded verifier %s in %.2fs", settings.verifier_model, time.perf_counter() - start)
-    return NliVerifier(model, contradiction=settings.verifier_contradiction,
+    return NliVerifier(model, model_name=settings.verifier_model, contradiction=settings.verifier_contradiction,
                        entailment=settings.verifier_entailment)

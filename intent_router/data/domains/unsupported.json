@@ -13,6 +13,7 @@
   "intents": [
     {
       "id": "unsupported.device_or_service_control",
+      "reasoning": "low",
       "label": "control a device, app or account",
       "action": "operate",
       "target": null,

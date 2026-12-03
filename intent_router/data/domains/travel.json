@@ -4,6 +4,7 @@
   "intents": [
     {
       "id": "travel.search_options",
+      "reasoning": "low",
       "label": "look up travel options",
       "action": "search",
       "target": "travel_options",
@@ -36,6 +37,7 @@
     },
     {
       "id": "travel.book",
+      "reasoning": "low",
       "label": "book a ticket or hotel",
       "action": "create",
       "target": "booking",

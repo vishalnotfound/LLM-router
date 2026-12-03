@@ -4,6 +4,7 @@
   "intents": [
     {
       "id": "ecommerce.product_search",
+      "reasoning": "low",
       "label": "search for a product to buy",
       "action": "search",
       "target": "products",
@@ -52,6 +53,7 @@
     },
     {
       "id": "ecommerce.compare_products",
+      "reasoning": "medium",
       "label": "compare products",
       "action": "compare",
       "target": "products",
@@ -80,6 +82,7 @@
     },
     {
       "id": "ecommerce.order_status",
+      "reasoning": "low",
       "label": "check an order's status",
       "action": "retrieve",
       "target": "order",
@@ -108,6 +111,7 @@
     },
     {
       "id": "ecommerce.cancel_or_return",
+      "reasoning": "low",
       "label": "cancel, return or refund an order",
       "action": "modify",
       "target": "order",

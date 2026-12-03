@@ -94,6 +94,9 @@ class Settings(BaseSettings):
     verifier_contradiction: float = Field(0.5, ge=0.0, le=1.0)  # block at/above this contradiction...
     verifier_entailment: float = Field(0.5, ge=0.0, le=1.0)  # ...unless some statement is entailed this much
 
+    # --- reasoning signal: which reasoning level needs the strong model ---
+    reasoning_strong_from: Literal["medium", "high"] = "high"
+
     # --- logging --------------------------------------------------------
     log_level: str = "INFO"
     log_messages: bool = False  # never log raw user text unless explicitly enabled

@@ -4,6 +4,7 @@
   "intents": [
     {
       "id": "jobs.search",
+      "reasoning": "low",
       "label": "search for job openings",
       "action": "search",
       "target": "job_openings",
@@ -60,6 +61,7 @@
     },
     {
       "id": "jobs.salary_insights",
+      "reasoning": "low",
       "label": "get salary information",
       "action": "retrieve",
       "target": "salary_data",

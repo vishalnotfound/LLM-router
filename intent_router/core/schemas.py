@@ -38,6 +38,38 @@ class Alternative(_Strict):
     score: float = Field(ge=-1.0, le=1.0)
 
 
+class Verification(_Strict):
+    """Present when the optional NLI verifier checked the request (ROUTER_VERIFIER=nli).
+
+    ``null`` means it did not run: it is disabled, or the request is not a
+    destructive/financial one, or it is a follow-up (judged by the rules alone).
+    """
+
+    method: Literal["nli"] = "nli"
+    model: str
+    # True: the message contradicts the intent, so it was NOT routed for execution.
+    blocked: bool
+    # Highest contradiction / entailment probability over the intent's statements.
+    contradiction: float = Field(ge=0.0, le=1.0)
+    entailment: float = Field(ge=0.0, le=1.0)
+    error: bool = False  # inference failed; the request was blocked (fail closed)
+
+
+class Reasoning(_Strict):
+    """How much reasoning the next model likely needs, to pick a weak or strong model.
+
+    A heuristic, not a measurement: the intent's baseline level (a lookup is low,
+    writing or debugging code is high) raised by what the message asks for
+    (analysis or justification, conditions, many constraints, long or pasted text,
+    code, dependent tasks). ``signals`` lists what raised it.
+    """
+
+    level: Literal["low", "medium", "high"]
+    score: float = Field(ge=0.0, le=1.0)
+    model_tier: Literal["weak", "strong"]
+    signals: list[str] = Field(default_factory=list)
+
+
 class Task(_Strict):
     """One action inside a multi-intent request."""
 
@@ -56,6 +88,8 @@ class Task(_Strict):
     depends_on: list[int] = Field(default_factory=list)
     side_effects: SideEffects = "none"
     requires_confirmation: bool = False
+    verification: Verification | None = None  # set when the NLI verifier checked this task
+    reasoning: Reasoning | None = None  # how much reasoning this task needs
 
 
 class ConversationContext(_Strict):
@@ -120,6 +154,12 @@ class RouteResult(_Strict):
     resolved_by: Literal["embedding", "context", "fallback", "none"] = "embedding"
     side_effects: SideEffects = "none"
     requires_confirmation: bool = False
+    # Set when the NLI verifier checked this request; for multi_intent see each task.
+    verification: Verification | None = None
+    # How much reasoning the request needs: pick a weak or strong model by `model_tier`.
+    # For multi_intent it covers the whole request; each task carries its own.
+    # null only for invalid_input.
+    reasoning: Reasoning | None = None
     reasoning_summary: str = Field(default="", max_length=400)
     context: ConversationContext | None = None  # updated context to send back next turn
     debug: DebugInfo | None = None

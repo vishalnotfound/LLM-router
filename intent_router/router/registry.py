@@ -108,6 +108,10 @@ class IntentDefinition(BaseModel):
     # the intent can mean ("The user wants to cancel an order."). Default: one built
     # from the label. Used only for intents that require confirmation.
     verify_hypotheses: list[str] = Field(default_factory=list)
+    # How much reasoning a downstream model typically needs to carry this intent out
+    # (a lookup vs. writing or debugging code). The message itself can raise it; see
+    # router/reasoning.py. Lets the caller pick a small or a large model.
+    reasoning: Literal["low", "medium", "high"] = "low"
 
     @field_validator("id")
     @classmethod

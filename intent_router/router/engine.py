@@ -24,6 +24,7 @@ from intent_router.core.schemas import (
     RouteResult,
     Status,
     Task,
+    Verification,
 )
 from intent_router.extractors.base import SOFT_TYPES, ExtractionContext
 from intent_router.extractors.negation import is_bare_refusal, negated_actions, unnegated_actions
@@ -48,6 +49,8 @@ from intent_router.router.segmenter import (
     split_parallel,
 )
 from intent_router.router.similarity import IntentIndex
+from intent_router.router.reasoning import combine as combine_reasoning
+from intent_router.router.reasoning import estimate as estimate_reasoning
 from intent_router.router.verifier import ActionVerifier, NoVerifier
 from intent_router.services.context_service import (
     ACTION_VERBS,
@@ -93,6 +96,7 @@ class Resolution:
     reasoning: str = ""
     fallback_used: bool = False
     tasks: list[Task] = field(default_factory=list)
+    verification: Verification | None = None  # set when the NLI verifier checked it
 
     @property
     def needs_clarification(self) -> bool:
@@ -172,7 +176,7 @@ class RouterEngine:
                                 ctx_intent, ectx, routing_text)
         timings["resolve_ms"] = (time.perf_counter() - t0) * 1000
         return self._build(result, context, instruction, prepared, routing_text, corrections, scores,
-                           timings, start, include_debug)
+                           timings, start, include_debug, spans=spans)
 
     # ------------------------------------------------------------------ dispatch
     def _dispatch(self, instruction, spans, full, segments, seg_decisions, combined_decision, context, ctx_intent,
@@ -300,12 +304,17 @@ class RouterEngine:
         negated = self._negated(text, intent)
         if negated:
             return self._negated_resolution(negated, intent, d, spans)
+        verification = None
         if outcome in (Outcome.accept, Outcome.low_confidence) and not intent.always_clarify:
             # Optional second gate for destructive/financial intents ("I no longer want to
             # cancel my order" has no negated verb for the rules to find).
             verdict = self.verifier.check(text, intent)
+            if verdict is not None:
+                verification = Verification(
+                    model=getattr(self.verifier, "model_name", self.verifier.name), blocked=verdict.blocked,
+                    contradiction=verdict.contradiction, entailment=verdict.entailment, error=verdict.error)
             if verdict is not None and verdict.blocked:
-                return self._withdrawn(
+                blocked = self._withdrawn(
                     f"It sounds like you don't want me to {intent.label}. What would you like me to do instead?",
                     ("The verifier could not check this request, so it is not routed for execution."
                      if verdict.error else
@@ -313,10 +322,15 @@ class RouterEngine:
                      f"{verdict.contradiction:.2f}, best entailment {verdict.entailment:.2f}), so it is not "
                      "routed as a request to carry out."),
                     d, spans)
+                blocked.verification = verification
+                return blocked
         mapped = map_parameters(spans, intent)
         if mapped.unsupported_exclusions:
-            return self._exclusion_resolution(intent, mapped, d.confidence,
-                                              [_alt(c) for c in self._top(d, include_best=False, exclude=intent.id)])
+            excluded = self._exclusion_resolution(intent, mapped, d.confidence,
+                                                  [_alt(c) for c in self._top(d, include_best=False,
+                                                                              exclude=intent.id)])
+            excluded.verification = verification
+            return excluded
         if outcome is Outcome.low_confidence:
             status = Status.needs_clarification
             question = f"Just to check: do you want me to {intent.label}?"
@@ -342,6 +356,7 @@ class RouterEngine:
             optional_missing=mapped.optional_missing, question=question, confidence=d.confidence,
             alternatives=[_alt(c) for c in self._top(d, include_best=False, exclude=intent.id)],
             resolved_by=resolved_by, reasoning=reasoning, fallback_used=fallback_used,
+            verification=verification,
         )
 
     # ------------------------------------------------------------------ negation & exclusions
@@ -606,7 +621,8 @@ class RouterEngine:
             # clause threshold (segment_accept), which the split was validated with.
             if d.outcome is Outcome.low_confidence and d.best.score >= self.t.segment_accept:
                 d = dataclass_replace(d, outcome=Outcome.accept)
-            r = self._resolve(d, seg.text, self.pipeline.extract(seg.text, ectx))
+            seg_spans = self.pipeline.extract(seg.text, ectx)
+            r = self._resolve(d, seg.text, seg_spans)
             depends = [k - 1] if k > 0 and (seg.has_anaphora or seg.sequential) else []
             tasks.append(Task(
                 index=k, text=seg.text, status=r.status, intent=r.intent.id if r.intent else None,
@@ -614,6 +630,8 @@ class RouterEngine:
                 missing_fields=r.missing, optional_missing_fields=r.optional_missing, confidence=r.confidence,
                 depends_on=depends, side_effects=r.intent.side_effects if r.intent else "none",
                 requires_confirmation=bool(r.intent.requires_confirmation) if r.intent else False,
+                verification=r.verification,
+                reasoning=self._reasoning(r, seg.text, seg_spans, ectx.content, ectx.code_blocks),
             ))
         res = Resolution(status=Status.multi_intent, intent=None, tasks=tasks,
                          confidence=min(t.confidence for t in tasks), resolved_by="embedding",
@@ -625,8 +643,15 @@ class RouterEngine:
         return res
 
     # ------------------------------------------------------------------ result assembly
+    def _reasoning(self, r: Resolution, text: str, spans, content, code_blocks):
+        unresolved = r.intent is None and r.status in (Status.ambiguous, Status.needs_clarification)
+        candidates = [i for a in r.alternatives if (i := self.registry.get(a.intent)) is not None] if unresolved else []
+        return estimate_reasoning(text, intent=r.intent, spans=spans, entities=r.entities, filters=r.filters,
+                                  content=content, code_blocks=code_blocks, fallback_intents=candidates,
+                                  strong_from=self.settings.reasoning_strong_from)
+
     def _build(self, r: Resolution, context, instruction, prepared, routing_text, corrections, scores, timings,
-               start, include_debug) -> RouteResult:
+               start, include_debug, *, spans=()) -> RouteResult:
         tasks = r.tasks
         intent = r.intent
         new_context = None
@@ -670,6 +695,9 @@ class RouterEngine:
             resolved_by=r.resolved_by,
             side_effects=side_effects,
             requires_confirmation=requires_confirmation,
+            verification=r.verification,
+            reasoning=(combine_reasoning(tasks, strong_from=self.settings.reasoning_strong_from) if tasks
+                       else self._reasoning(r, instruction, spans, prepared.content, prepared.code_blocks)),
             reasoning_summary=r.reasoning[:400],
             context=new_context,
         )

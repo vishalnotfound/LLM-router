@@ -101,26 +101,51 @@ def test_enabled_but_missing_model_fails_at_startup(settings):
 
 # --------------------------------------------------------------------------- engine integration (fake model)
 def test_blocked_request_is_not_executable(service):
-    engine = engine_with(service, NliVerifier(FakeCrossEncoder([[0.97, 0.01, 0.02]])))
+    engine = engine_with(service, NliVerifier(FakeCrossEncoder([[0.97, 0.01, 0.02]]), model_name="test-nli"))
     r = engine.route("Cancel my order 4421", reference_date=REF)
     assert r.status is Status.needs_clarification and r.intent is None and r.action is None
     assert not r.requires_confirmation and r.context is None
     assert "verifier" in r.reasoning_summary
     assert r.entities["other"] == [{"type": "identifier", "value": {"kind": "order", "value": "4421"}}]
+    v = r.verification
+    assert v is not None and v.method == "nli" and v.model == "test-nli" and v.blocked and not v.error
+    assert v.contradiction == 0.97 and v.entailment == 0.01
+
+
+def test_passed_check_is_reported_in_the_payload(service):
+    engine = engine_with(service, NliVerifier(FakeCrossEncoder([[0.01, 0.98, 0.01]]), model_name="test-nli"))
+    r = engine.route("Cancel my order 4421", reference_date=REF)
+    assert r.status is Status.success and r.intent == "ecommerce.cancel_or_return" and r.requires_confirmation
+    assert r.verification is not None and not r.verification.blocked and r.verification.entailment == 0.98
+    assert r.model_dump(mode="json")["verification"] == {"method": "nli", "model": "test-nli", "blocked": False,
+                                                         "contradiction": 0.01, "entailment": 0.98, "error": False}
+
+
+def test_failed_check_is_reported_as_blocked_with_error(service):
+    engine = engine_with(service, NliVerifier(FakeCrossEncoder(error=RuntimeError("boom"))))
+    r = engine.route("Cancel my order 4421", reference_date=REF)
+    assert r.intent is None and r.verification.blocked and r.verification.error
 
 
 def test_verifier_does_not_run_for_read_requests(service):
     model = FakeCrossEncoder([[1.0, 0.0, 0.0]])
     r = engine_with(service, NliVerifier(model)).route("Find Python jobs in Noida", reference_date=REF)
-    assert r.status is Status.success and model.calls == []
+    assert r.status is Status.success and model.calls == [] and r.verification is None
+
+
+def test_no_verification_when_disabled(route):
+    r = route("Cancel my order 4421")
+    assert r.status is Status.success and r.verification is None
 
 
 def test_verifier_checks_each_task_of_a_multi_intent_request(service):
     engine = engine_with(service, NliVerifier(FakeCrossEncoder([[0.97, 0.01, 0.02]])))
     r = engine.route("Check where my order is. Also cancel my other order 4421", reference_date=REF)
-    assert r.status is Status.multi_intent
+    assert r.status is Status.multi_intent and r.verification is None  # per task instead
     assert r.tasks[0].intent == "ecommerce.order_status" and r.tasks[0].status is Status.success
+    assert r.tasks[0].verification is None  # read-only task: not checked
     assert r.tasks[1].intent is None and not r.requires_confirmation
+    assert r.tasks[1].verification is not None and r.tasks[1].verification.blocked
 
 
 # --------------------------------------------------------------------------- real model (optional)
@@ -163,6 +188,7 @@ def test_real_verifier_turns_a_cancel_route_into_a_question(service, nli_engine,
 def test_real_verifier_keeps_genuine_requests(nli_engine, text, intent):
     r = nli_engine.route(text, reference_date=REF)
     assert r.status is Status.success and r.intent == intent and r.requires_confirmation
+    assert r.verification.model == "cross-encoder/nli-deberta-v3-xsmall" and not r.verification.blocked
 
 
 # --------------------------------------------------------------------------- rules the verifier relies on

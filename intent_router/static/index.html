@@ -3,17 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Intent router</title>
+  <title>ir</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='32' fill='%23121110'/><g fill='none' stroke='%238fae96'><path d='M32 32 32 12M32 32 49.3 42M32 32 14.7 42' stroke-width='1.8' opacity='.5'/><circle cx='32' cy='32' r='20' stroke-width='3'/></g><g fill='%238fae96'><circle cx='32' cy='12' r='6.5'/><circle cx='49.3' cy='42' r='6.5'/><circle cx='14.7' cy='42' r='6.5'/></g></svg>">
   <style>
     :root {
-      color-scheme: light;
-      --bg: #f4f1ea;
-      --ink: #1c1917;
-      --muted: #57534e;
-      --line: #e4dfd4;
-      --card: #fffcf7;
-      --accent: #1f4b3a;
-      --accent-ink: #f7f4ef;
+      /* Dim, warm charcoal: neutral greys with a slight brown cast, no blue. */
+      color-scheme: dark;
+      --bg: #121110;
+      --card: #1a1917;
+      --field: #222120;
+      --raised: #262421;
+      --line: #33302c;
+      --ink: #e6e1d8;
+      --muted: #a39c90;
+      --accent: #8fae96;
+      --accent-ink: #141613;
+      --accent-soft: #1f2a22;
+      --accent-line: #3e5446;
+      --err: #e39a9a;
+      --s-neutral: #2b2925;
+      --s-success: #223026;   --s-success-ink: #b5d6bd;
+      --s-clarify: #352c1b;   --s-clarify-ink: #e6cb8e;
+      --s-ambiguous: #36261b; --s-ambiguous-ink: #e5b08a;
+      --s-unknown: #38211f;   --s-unknown-ink: #e6a5a0;
+      --s-multi: #2e2a22;     --s-multi-ink: #d9cdb4;
     }
     * { box-sizing: border-box; }
     body {
@@ -30,7 +43,7 @@
     h1 { font-size: 1.45rem; font-weight: 650; margin: 0 0 4px; }
     .sub { color: var(--muted); margin: 0 0 18px; }
     #health { font-size: 0.92rem; color: var(--muted); margin: 0 0 18px; }
-    #health.error { color: #9f1239; }
+    #health.error { color: var(--err); }
     form {
       background: var(--card);
       border: 1px solid var(--line);
@@ -45,9 +58,10 @@
       border-radius: 8px;
       padding: 10px 12px;
       font: inherit;
-      background: #fff;
+      background: var(--field);
+      color: var(--ink);
     }
-    textarea:focus { outline: 2px solid #b7d4c6; border-color: var(--accent); }
+    textarea:focus { outline: 2px solid var(--accent-line); border-color: var(--accent); }
     .row {
       display: flex;
       flex-wrap: wrap;
@@ -56,17 +70,19 @@
       margin-top: 10px;
     }
     label { font-size: 0.9rem; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
-    input[type="date"] { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+    input[type="date"] { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: var(--ink); }
     .spacer { flex: 1; }
     button {
       font: inherit;
       border-radius: 8px;
       border: 1px solid var(--line);
-      background: #fff;
+      background: var(--raised);
+      color: var(--ink);
       padding: 8px 12px;
       cursor: pointer;
     }
     button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    button:not(.primary):not(:disabled):hover { border-color: var(--muted); }
     button:disabled { opacity: 0.55; cursor: default; }
     .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
     .examples button { font-size: 0.85rem; color: var(--muted); }
@@ -86,14 +102,14 @@
       text-transform: uppercase;
       border-radius: 999px;
       padding: 2px 8px;
-      background: #ece7dc;
+      background: var(--s-neutral);
     }
-    .status.success { background: #d9f0e3; }
-    .status.needs_clarification { background: #fdecc8; }
-    .status.ambiguous { background: #fde0c8; }
-    .status.unknown, .status.invalid_input { background: #f3d6dc; }
-    .status.multi_intent { background: #d9e6f5; }
-    .question { margin: 8px 0; padding: 8px 10px; background: #f7f1df; border-radius: 8px; }
+    .status.success { background: var(--s-success); color: var(--s-success-ink); }
+    .status.needs_clarification { background: var(--s-clarify); color: var(--s-clarify-ink); }
+    .status.ambiguous { background: var(--s-ambiguous); color: var(--s-ambiguous-ink); }
+    .status.unknown, .status.invalid_input { background: var(--s-unknown); color: var(--s-unknown-ink); }
+    .status.multi_intent { background: var(--s-multi); color: var(--s-multi-ink); }
+    .question { margin: 8px 0; padding: 8px 10px; background: var(--s-clarify); color: var(--s-clarify-ink); border-radius: 8px; }
     h2 { font-size: 1rem; margin: 12px 0 6px; }
     dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
     dt { color: var(--muted); }
@@ -104,13 +120,13 @@
     pre {
       white-space: pre-wrap;
       word-break: break-word;
-      background: #f6f3ec;
+      background: var(--field);
       border-radius: 8px;
       padding: 10px;
       font-size: 0.82rem;
       overflow: auto;
     }
-    .err { color: #9f1239; }
+    .err { color: var(--err); }
     .who {
       display: flex;
       gap: 12px;
@@ -118,29 +134,46 @@
       margin-bottom: 14px;
     }
     .who svg, .says svg { flex: 0 0 auto; }
+    .logo {
+      flex: 0 0 auto;
+      width: 60px;
+      height: 60px;
+      padding: 9px;
+      border-radius: 50%;
+      background: var(--raised);
+      border: 1px solid var(--line);
+      color: var(--accent);
+    }
+    .logo-small { width: 34px; height: 34px; padding: 5px; }
+    ::selection { background: var(--accent-line); color: var(--ink); }
+    textarea::placeholder { color: #6f695f; }
+    input[type="checkbox"] { accent-color: var(--accent); }
+    a { color: var(--accent); }
     .bubble {
       margin: 0;
-      background: #fff;
+      background: var(--field);
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 8px 12px;
     }
     .handoff {
-      background: #e7f3ec;
-      border: 1px solid #9ec9b4;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
       border-radius: 10px;
       padding: 10px 12px;
       margin-top: 8px;
     }
     .handoff h2 { margin-top: 0; }
-    .hint { margin: 0 0 8px; font-size: 0.85rem; color: #1f4b3a; }
+    .hint { margin: 0 0 10px; font-size: 0.85rem; color: var(--muted); }
     .slots {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 8px;
     }
     .slot {
-      background: #fff;
+      background: var(--card);
+      border: 1px solid var(--line);
       border-radius: 8px;
       padding: 6px 8px;
     }
@@ -149,17 +182,23 @@
       font-size: 0.72rem;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: #1f4b3a;
+      color: var(--muted);
     }
     .slot-v { font-weight: 650; word-break: break-word; }
+    .slot.tier-strong { border-color: var(--s-clarify-ink); background: var(--s-clarify); }
+    .slot.tier-strong .slot-v, .slot.tier-strong .slot-k { color: var(--s-clarify-ink); }
+    .slot.tier-weak { border-color: var(--accent-line); background: var(--accent-soft); }
+    .slot.tier-weak .slot-v, .slot.tier-weak .slot-k { color: var(--s-success-ink); }
+    .why { margin: 6px 0 0; font-size: 0.82rem; color: var(--muted); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .chip {
-      background: #fff;
+      background: var(--raised);
+      border: 1px solid var(--line);
       border-radius: 999px;
       padding: 3px 8px;
       font-size: 0.88rem;
     }
-    .chip b { font-weight: 650; color: #1f4b3a; }
+    .chip b { font-weight: 650; color: var(--accent); }
     .says { display: flex; gap: 10px; align-items: flex-start; }
     .notes { color: var(--muted); }
     .notes summary { cursor: pointer; }
@@ -168,14 +207,20 @@
 <body>
   <main>
     <div class="who">
-      <svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="30" fill="#1f4b3a"/>
-        <circle cx="23" cy="28" r="3.5" fill="#f7f4ef"/>
-        <circle cx="41" cy="28" r="3.5" fill="#f7f4ef"/>
-        <path d="M22 42c4 6 16 6 20 0" fill="none" stroke="#f7f4ef" stroke-width="3" stroke-linecap="round"/>
+      <svg class="logo" id="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-linecap="round">
+          <circle cx="32" cy="32" r="10" stroke-width="1.4" opacity=".4"/>
+          <path d="M32 32 32 12M32 32 49.3 42M32 32 14.7 42" stroke-width="1.6" opacity=".45"/>
+          <circle cx="32" cy="32" r="20" stroke-width="2.4"/>
+        </g>
+        <g fill="currentColor">
+          <circle cx="32" cy="12" r="6"/>
+          <circle cx="49.3" cy="42" r="6"/>
+          <circle cx="14.7" cy="42" r="6"/>
+        </g>
       </svg>
       <div>
-        <h1>Intent router</h1>
+        <h1>ir</h1>
         <p class="bubble" id="speech">Send a message. I will highlight the fields the next model should use: intent, action, target, domain, and parameters.</p>
       </div>
     </div>
@@ -237,6 +282,26 @@
       return box;
     }
 
+    function nliLabel(v) {
+      if (!v) return "not run";
+      if (v.error) return "blocked (check failed)";
+      return (v.blocked ? "blocked" : "passed") + " (contradiction " + v.contradiction.toFixed(2) +
+        ", entailment " + v.entailment.toFixed(2) + ")";
+    }
+
+    function reasoningSlot(r) {
+      const box = slot("model to use", r ? r.model_tier + " · " + r.level + " reasoning (" + r.score.toFixed(2) + ")" : null);
+      if (r) {
+        box.classList.add("tier-" + r.model_tier);
+        box.title = r.signals.join("; ");
+      }
+      return box;
+    }
+
+    function reasoningWhy(r) {
+      return text("p", r ? "Why: " + r.signals.join("; ") + "." : "", "why");
+    }
+
     function chips(obj) {
       const wrap = document.createElement("div");
       wrap.className = "chips";
@@ -255,23 +320,11 @@
     }
 
     function face() {
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("width", "36");
-      svg.setAttribute("height", "36");
-      svg.setAttribute("viewBox", "0 0 64 64");
-      svg.setAttribute("aria-hidden", "true");
-      function shape(tag, attrs) {
-        const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-        Object.keys(attrs).forEach(function (key) { node.setAttribute(key, attrs[key]); });
-        return node;
-      }
-      svg.append(
-        shape("circle", { cx: "32", cy: "32", r: "30", fill: "#1f4b3a" }),
-        shape("circle", { cx: "23", cy: "28", r: "3.5", fill: "#f7f4ef" }),
-        shape("circle", { cx: "41", cy: "28", r: "3.5", fill: "#f7f4ef" }),
-        shape("path", { d: "M22 42c4 6 16 6 20 0", fill: "none", stroke: "#f7f4ef", "stroke-width": "3", "stroke-linecap": "round" })
-      );
-      return svg;
+      // Same three-node mark as the header.
+      const mark = document.getElementById("logo").cloneNode(true);
+      mark.removeAttribute("id");
+      mark.classList.add("logo-small");
+      return mark;
     }
 
     function spokenLine(body) {
@@ -322,7 +375,10 @@
         slot("side effects", body.side_effects),
         slot("needs confirmation", body.requires_confirmation ? "yes" : "no")
       );
+      if (body.status !== "multi_intent") slots.append(slot("NLI check", nliLabel(body.verification)));
+      slots.prepend(reasoningSlot(body.reasoning));
       handoff.append(slots);
+      if (body.reasoning) handoff.append(reasoningWhy(body.reasoning));
 
       handoff.append(text("p", "Entities", "hint"));
       handoff.append(chips(body.entities));
@@ -355,9 +411,12 @@
             slot("domain", task.domain),
             slot("depends on", task.depends_on && task.depends_on.length ? task.depends_on.map(function (n) { return n + 1; }).join(", ") : "none"),
             slot("side effects", task.side_effects),
-            slot("needs confirmation", task.requires_confirmation ? "yes" : "no")
+            slot("needs confirmation", task.requires_confirmation ? "yes" : "no"),
+            slot("NLI check", nliLabel(task.verification)),
+            reasoningSlot(task.reasoning)
           );
           block.append(taskSlots);
+          if (task.reasoning) block.append(reasoningWhy(task.reasoning));
           block.append(text("p", "Entities", "hint"));
           block.append(chips(task.entities));
           block.append(text("p", "Filters", "hint"));

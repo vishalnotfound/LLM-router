@@ -125,6 +125,7 @@
   "intents": [
     {
       "id": "general.question",
+      "reasoning": "low",
       "label": "answer a general question",
       "action": "explain",
       "target": "information",
@@ -174,6 +175,7 @@
     },
     {
       "id": "web.search",
+      "reasoning": "low",
       "label": "search the web",
       "action": "search",
       "target": "web_results",
@@ -209,6 +211,7 @@
     },
     {
       "id": "general.compare",
+      "reasoning": "medium",
       "label": "compare things",
       "action": "compare",
       "target": "items",
@@ -238,6 +241,7 @@
     },
     {
       "id": "general.recommend",
+      "reasoning": "low",
       "label": "recommend something to read, watch or do",
       "action": "search",
       "target": "recommendations",
@@ -265,6 +269,7 @@
     },
     {
       "id": "text.translate",
+      "reasoning": "low",
       "label": "translate text",
       "action": "translate",
       "target": "text",
@@ -294,6 +299,7 @@
     },
     {
       "id": "math.calculate",
+      "reasoning": "medium",
       "label": "calculate a value",
       "action": "calculate",
       "target": "numeric_result",
@@ -323,6 +329,7 @@
     },
     {
       "id": "text.classify",
+      "reasoning": "low",
       "label": "classify or label text",
       "action": "classify",
       "target": "text",
@@ -346,6 +353,7 @@
     },
     {
       "id": "conversation.chitchat",
+      "reasoning": "low",
       "label": "chat",
       "action": "converse",
       "target": "conversation",
@@ -376,6 +384,7 @@
     },
     {
       "id": "general.help_request",
+      "reasoning": "low",
       "label": "get help (task not specified yet)",
       "action": "other",
       "target": null,
@@ -404,6 +413,7 @@
     },
     {
       "id": "document.summarize",
+      "reasoning": "medium",
       "label": "summarize a document or text",
       "action": "summarize",
       "target": "document",
@@ -439,6 +449,7 @@
     },
     {
       "id": "document.extract",
+      "reasoning": "low",
       "label": "extract information from a document",
       "action": "extract",
       "target": "document_fields",
@@ -467,6 +478,7 @@
     },
     {
       "id": "document.create",
+      "reasoning": "medium",
       "label": "write a document or message",
       "action": "create",
       "target": "document",
@@ -499,6 +511,7 @@
     },
     {
       "id": "document.rewrite",
+      "reasoning": "low",
       "label": "edit or rewrite existing text",
       "action": "modify",
       "target": "text",
@@ -531,6 +544,7 @@
     },
     {
       "id": "document.search",
+      "reasoning": "low",
       "label": "find something inside a document",
       "action": "search",
       "target": "document_content",
@@ -562,6 +576,7 @@
     },
     {
       "id": "records.retrieve",
+      "reasoning": "low",
       "label": "open or fetch an existing record",
       "action": "retrieve",
       "target": "record",
@@ -591,6 +606,7 @@
     },
     {
       "id": "programming.write_code",
+      "reasoning": "high",
       "label": "write code",
       "action": "create",
       "target": "code",
@@ -620,6 +636,7 @@
     },
     {
       "id": "programming.debug",
+      "reasoning": "high",
       "label": "debug code",
       "action": "troubleshoot",
       "target": "code",
@@ -650,6 +667,7 @@
     },
     {
       "id": "programming.explain_code",
+      "reasoning": "medium",
       "label": "explain code or a programming concept",
       "action": "explain",
       "target": "code",
@@ -679,6 +697,7 @@
     },
     {
       "id": "programming.refactor",
+      "reasoning": "high",
       "label": "refactor or convert code",
       "action": "modify",
       "target": "code",
@@ -706,6 +725,7 @@
     },
     {
       "id": "support.troubleshoot",
+      "reasoning": "medium",
       "label": "fix a device, app or account problem",
       "action": "troubleshoot",
       "target": "device_or_service",
@@ -736,6 +756,7 @@
     },
     {
       "id": "planning.create_plan",
+      "reasoning": "high",
       "label": "make a plan or itinerary",
       "action": "plan",
       "target": "plan",
@@ -770,6 +791,7 @@
     },
     {
       "id": "planning.schedule_event",
+      "reasoning": "low",
       "label": "set a reminder or schedule an event",
       "action": "create",
       "target": "calendar_event",
