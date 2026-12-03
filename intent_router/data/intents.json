@@ -808,7 +808,8 @@
         "don't let me forget to submit the report by Thursday",
         "nudge me at 5 to leave for the gym",
         "alert me on Friday about the car service",
-        "wake me up at 6 tomorrow"
+        "wake me up at 6 tomorrow",
+        "remind me about my job interview on Monday at 10am"
       ],
       "negative_examples": [
         "plan my week",
