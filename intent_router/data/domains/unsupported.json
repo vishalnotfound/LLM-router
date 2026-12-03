@@ -35,7 +35,8 @@
         "lock the car doors",
         "start the washing machine",
         "take a photo",
-        "open the camera app"
+        "open the camera app",
+        "silence my phone for the next hour"
       ],
       "negative_examples": [
         "my bluetooth headphones won't connect",
