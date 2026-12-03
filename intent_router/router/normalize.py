@@ -167,6 +167,10 @@ class TypoCorrector:
         low = token.lower()
         if len(low) < self.min_len or low in self.known or not low.isalpha():
             return None
+        # Inflected forms of known words are not typos ("renders" -> render, not "reminder").
+        if any(low.endswith(suf) and len(low) - len(suf) >= 3 and low[:-len(suf)] in self.known
+               for suf in ("s", "es", "ed", "ing")):
+            return None
         candidates = {w for v in _deletions(low, self.MAX_EDITS) for w in self._index.get(v, ())}
         if not candidates:
             return None
