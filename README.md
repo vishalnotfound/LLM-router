@@ -69,7 +69,25 @@ Every `POST /route` returns a strict `RouteResult` (`extra="forbid"`):
 - **Intents & domains:** Edit [intent_router/data/intents.json](intent_router/data/intents.json) or drop new `*.json` files into [intent_router/data/domains](intent_router/data/domains). No engine code changes required; the embedding cache (`.cache/embeddings/`) invalidates automatically when texts change.
 - **Exclusion filters:** a parameter with `"excludes": "<other parameter>"` (e.g. an `exclude_locations` filter with `"excludes": "location"`) collects excluded values such as "anywhere except Delhi". Without one, the router returns `needs_clarification` explaining that the value can't be excluded, and never returns it as an included value.
 - **Reasoning level:** `"reasoning": "low" | "medium" | "high"` on an intent (default `low`) is its baseline for the `reasoning` signal.
-- **Unsupported directions:** `"unsupported_variants"` on an intent lists regex-recognised requests it must not serve (see `candidate_search` on `jobs.search`); a match returns `unknown`. Patterns can only reject, never route.
+- **Unsupported directions:** `"unsupported_variants"` on an intent lists regex-recognised requests it must not serve (see `candidate_search` and `job_posting` on `jobs.search`); a match returns `unknown`. Patterns can only reject, never route.
+- **Job-site chatbot coverage ([jobs.json](intent_router/data/domains/jobs.json)):** the job-seeker questions from LinkedIn's "Search and Apply for Jobs" help topics, for a chatbot on an employment site:
+
+  | Intent | Example | Side effects | Reasoning |
+  |---|---|---|---|
+  | `jobs.search` | Find Python jobs in Noida | read | low |
+  | `jobs.salary_insights` | What do data analysts earn in Mumbai? | read | low |
+  | `jobs.apply` | Easy apply to the frontend developer job at Swiggy | write, needs confirmation | low |
+  | `jobs.application_status` | Did the recruiter view my application? | read | low |
+  | `jobs.save_job` | Bookmark this job so I can come back to it | write | low |
+  | `jobs.manage_alerts` | Email me whenever remote React jobs show up | write | low |
+  | `jobs.job_match` | Which skills do I lack for a machine learning engineer job? | read | medium |
+  | `jobs.interview_prep` | Do a mock HR interview with me | none | medium |
+  | `jobs.company_insights` | Is Cognizant a good company to work for? | read | low |
+  | `jobs.career_advice` | How do I switch from testing to development? | none | medium |
+  | `jobs.update_preferences` | Mark me as open to work | write | low |
+  | `jobs.job_details` | Does this role offer visa sponsorship? | read | low |
+
+  A `company` gazetteer (about 40 employers; shopping brands such as Microsoft also count) fills the `company` entity. Writing or editing cover letters and resumes stays with `document.create` / `document.rewrite`, reminders for interviews stay with `planning.schedule_event`, and employer-side requests (posting a job, searching candidates) return `unknown`. Account and billing questions (passwords, Premium) are not covered.
 - **Settings:** Copy [.env.example](.env.example) to `.env`. Key `ROUTER_*` options include `ROUTER_MODEL_NAME` (`all-MiniLM-L6-v2` or `BAAI/bge-small-en-v1.5`), `ROUTER_MAX_MESSAGE_CHARS` (`2000`), `ROUTER_ENABLE_MULTI_INTENT` (`true`), `ROUTER_DATE_ORDER` (`DMY`), and `ROUTER_FALLBACK` (`none` | `local_llm`).
 - **Threshold tuning:** `python scripts/tune_thresholds.py` (tunes on `dev+test+holdout`, never `final`).
 
