@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from datetime import date
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from intent_router.core.schemas import ConversationContext, RouteResult  # noqa: F401  (re-exported)
+from intent_router.core.schemas import SCHEMA_VERSION, ConversationContext, RouteResult  # noqa: F401  (re-exported)
 
 
 class RouteOptions(BaseModel):
@@ -26,6 +26,23 @@ class RouteRequest(BaseModel):
         None, description="Optional explicit context, normally the `context` from the previous response."
     )
     options: RouteOptions = Field(default_factory=RouteOptions)
+
+
+class BatchRouteRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    requests: list[RouteRequest] = Field(
+        ..., min_length=1, description="List of routing requests to evaluate in order."
+    )
+
+
+class BatchRouteResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: Literal["1.0"] = SCHEMA_VERSION
+    count: int = Field(ge=1)
+    total_time_ms: float = Field(ge=0.0)
+    results: list[RouteResult]
 
 
 class HealthResponse(BaseModel):
