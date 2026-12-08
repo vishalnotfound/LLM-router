@@ -28,6 +28,7 @@ def test_new_intents_are_registered(service):
     ("What kind of questions does Amazon ask in a data engineer interview?", "jobs.interview_prep"),
     ("Is Cognizant a good company to work for?", "jobs.company_insights"),
     ("How can I move from a non-tech background into software development?", "jobs.career_advice"),
+    ("Set my preferred job location to Hyderabad", "jobs.update_preferences"),
     ("How many applicants does this job have?", "jobs.job_details"),
 ])
 def test_job_site_questions_route(route, text, intent):
