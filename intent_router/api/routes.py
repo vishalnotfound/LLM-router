@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import time
 
 from fastapi import APIRouter, HTTPException, Request
@@ -26,15 +27,37 @@ def _service(request: Request) -> IntentService:
     return service
 
 
+def _require_api_key(request: Request, service: IntentService) -> None:
+    secret = service.settings.api_key
+    if secret is None:
+        return
+    expected = secret.get_secret_value()
+    if not expected:
+        return
+    token = request.headers.get("x-api-key")
+    if not token:
+        auth = request.headers.get("authorization", "")
+        if auth.lower().startswith("bearer "):
+            token = auth[7:].strip()
+    if not token or not hmac.compare_digest(token, expected):
+        raise HTTPException(status_code=401, detail="Invalid or missing API key")
+
+
 @router.post(
     "/route",
     response_model=RouteResult,
-    responses={413: {"model": ErrorResponse}, 422: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+    responses={
+        401: {"model": ErrorResponse},
+        413: {"model": ErrorResponse},
+        422: {"model": ErrorResponse},
+        503: {"model": ErrorResponse},
+    },
 )
 def route(body: RouteRequest, request: Request) -> RouteResult:
     # A sync endpoint runs in FastAPI's thread pool, so CPU-bound inference never
     # blocks the event loop; the embedder serializes model access internally.
     service = _service(request)
+    _require_api_key(request, service)
     try:
         return service.route(
             body.message,
@@ -49,10 +72,16 @@ def route(body: RouteRequest, request: Request) -> RouteResult:
 @router.post(
     "/route/batch",
     response_model=BatchRouteResponse,
-    responses={413: {"model": ErrorResponse}, 422: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+    responses={
+        401: {"model": ErrorResponse},
+        413: {"model": ErrorResponse},
+        422: {"model": ErrorResponse},
+        503: {"model": ErrorResponse},
+    },
 )
 def route_batch(body: BatchRouteRequest, request: Request) -> BatchRouteResponse:
     service = _service(request)
+    _require_api_key(request, service)
     t0 = time.perf_counter()
     items = [
         BatchRouteItem(
