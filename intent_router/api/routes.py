@@ -2,11 +2,19 @@
 
 from __future__ import annotations
 
+import time
+
 from fastapi import APIRouter, HTTPException, Request
 
-from intent_router.api.schemas import ErrorResponse, HealthResponse, RouteRequest
+from intent_router.api.schemas import (
+    BatchRouteRequest,
+    BatchRouteResponse,
+    ErrorResponse,
+    HealthResponse,
+    RouteRequest,
+)
 from intent_router.core.schemas import RouteResult
-from intent_router.services.intent_service import IntentService, MessageTooLongError
+from intent_router.services.intent_service import BatchRouteItem, IntentService, MessageTooLongError
 
 router = APIRouter()
 
@@ -36,6 +44,31 @@ def route(body: RouteRequest, request: Request) -> RouteResult:
         )
     except MessageTooLongError as exc:
         raise HTTPException(status_code=413, detail=str(exc)) from exc
+
+
+@router.post(
+    "/route/batch",
+    response_model=BatchRouteResponse,
+    responses={413: {"model": ErrorResponse}, 422: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+)
+def route_batch(body: BatchRouteRequest, request: Request) -> BatchRouteResponse:
+    service = _service(request)
+    t0 = time.perf_counter()
+    items = [
+        BatchRouteItem(
+            message=item.message,
+            context=item.context,
+            include_debug=item.options.include_debug,
+            reference_date=item.options.reference_date,
+        )
+        for item in body.requests
+    ]
+    try:
+        results = service.route_batch(items)
+    except MessageTooLongError as exc:
+        raise HTTPException(status_code=413, detail=str(exc)) from exc
+    total_ms = round((time.perf_counter() - t0) * 1000, 2)
+    return BatchRouteResponse(count=len(results), total_time_ms=total_ms, results=results)
 
 
 @router.get("/health", response_model=HealthResponse)
