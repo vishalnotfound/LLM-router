@@ -10,6 +10,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -114,6 +115,14 @@ class _LimitBodySizeMiddleware:
 
 
 app.add_middleware(_LimitBodySizeMiddleware, max_bytes=MAX_BODY_BYTES)
+_startup_cors = get_settings().cors_origins
+if _startup_cors:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=_startup_cors,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type", "X-API-Key"],
+    )
 
 
 @app.exception_handler(RequestValidationError)
@@ -131,8 +140,13 @@ async def batch_too_large_error(request: Request, exc: BatchTooLargeError) -> JS
 
 @app.exception_handler(StarletteHTTPException)
 async def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
-    code = {413: "message_too_long", 404: "not_found", 405: "method_not_allowed", 503: "unavailable"}.get(
-        exc.status_code, "http_error")
+    code = {
+        401: "unauthorized",
+        413: "message_too_long",
+        404: "not_found",
+        405: "method_not_allowed",
+        503: "unavailable",
+    }.get(exc.status_code, "http_error")
     return _error(exc.status_code, code, str(exc.detail))
 
 
