@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date
 
 from intent_router.core.config import Settings, get_settings
@@ -24,6 +26,20 @@ log = get_logger(__name__)
 
 class MessageTooLongError(ValueError):
     pass
+
+
+class BatchTooLargeError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class BatchRouteItem:
+    """Single item passed to :meth:`IntentService.route_batch`."""
+
+    message: str
+    context: ConversationContext | None = None
+    include_debug: bool = False
+    reference_date: date | None = None
 
 
 class IntentService:
@@ -91,6 +107,40 @@ class IntentService:
             log.info("route chars=%d status=%s intent=%s conf=%.2f %.1fms", len(message), result.status.value,
                      result.intent, result.confidence, elapsed)
         return result
+
+    def route_batch(self, items: Sequence[BatchRouteItem | str]) -> list[RouteResult]:
+        """Route a bounded sequence of requests through the stateless engine."""
+        if not items:
+            raise ValueError("batch must contain at least one request")
+        if len(items) > self.settings.max_batch_size:
+            raise BatchTooLargeError(f"batch exceeds {self.settings.max_batch_size} requests")
+        normalized = [BatchRouteItem(message=item) if isinstance(item, str) else item for item in items]
+        for idx, item in enumerate(normalized):
+            if len(item.message) > self.settings.max_message_chars:
+                raise MessageTooLongError(
+                    f"request[{idx}] message exceeds {self.settings.max_message_chars} characters"
+                )
+        t0 = time.perf_counter()
+        results = [
+            self.engine.route(
+                item.message,
+                item.context,
+                reference_date=item.reference_date,
+                include_debug=item.include_debug,
+            )
+            for item in normalized
+        ]
+        elapsed = (time.perf_counter() - t0) * 1000
+        if self.settings.log_messages:
+            log.info(
+                "route_batch count=%d intents=%s %.1fms",
+                len(results),
+                [r.intent or r.status.value for r in results],
+                elapsed,
+            )
+        else:
+            log.info("route_batch count=%d %.1fms", len(results), elapsed)
+        return results
 
     def health(self) -> dict:
         return {
