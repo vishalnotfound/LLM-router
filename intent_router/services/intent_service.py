@@ -143,6 +143,7 @@ class IntentService:
         return results
 
     def health(self) -> dict:
+        fallback = "disabled" if getattr(self.engine.fallback, "_disabled", False) else self.settings.fallback
         return {
             "status": "ok",
             "model": self.model_name,
@@ -150,7 +151,7 @@ class IntentService:
             "domains": self.registry.domains,
             "thresholds": self.thresholds.model_dump(),
             "scoring": self.scoring,
-            "fallback": self.settings.fallback,
+            "fallback": fallback,
             "verifier": self.verifier.name,
             "startup_ms": {k: round(v, 1) for k, v in self.startup_ms.items()},
         }
