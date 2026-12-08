@@ -39,6 +39,7 @@ python scripts/download_models.py        # one-time ~90 MB download (all-MiniLM-
 - Web UI: `http://127.0.0.1:8000/`
 - Docs: `http://127.0.0.1:8000/docs`
 - Health: `GET /health`
+- Batch route: `POST /route/batch` (`{"requests": [{"message": ...}, ...]}`)
 
 ```powershell
 curl.exe -s -X POST http://127.0.0.1:8000/route `
@@ -88,7 +89,7 @@ Every `POST /route` returns a strict `RouteResult` (`extra="forbid"`):
   | `jobs.job_details` | Does this role offer visa sponsorship? | read | low |
 
   A `company` gazetteer (about 40 employers; shopping brands such as Microsoft also count) fills the `company` entity. Writing or editing cover letters and resumes stays with `document.create` / `document.rewrite`, reminders for interviews stay with `planning.schedule_event`, and employer-side requests (posting a job, searching candidates) return `unknown`. Account and billing questions (passwords, Premium) are not covered.
-- **Settings:** Copy [.env.example](.env.example) to `.env`. Key `ROUTER_*` options include `ROUTER_MODEL_NAME` (`all-MiniLM-L6-v2` or `BAAI/bge-small-en-v1.5`), `ROUTER_MAX_MESSAGE_CHARS` (`2000`), `ROUTER_ENABLE_MULTI_INTENT` (`true`), `ROUTER_DATE_ORDER` (`DMY`), and `ROUTER_FALLBACK` (`none` | `local_llm`).
+- **Settings:** Copy [.env.example](.env.example) to `.env`. Key `ROUTER_*` options include `ROUTER_MODEL_NAME` (`all-MiniLM-L6-v2` or `BAAI/bge-small-en-v1.5`), `ROUTER_MAX_MESSAGE_CHARS` (`2000`), `ROUTER_MAX_BATCH_SIZE` (`32`), `ROUTER_ENABLE_MULTI_INTENT` (`true`), `ROUTER_DATE_ORDER` (`DMY`), and `ROUTER_FALLBACK` (`none` | `local_llm`).
 - **Threshold tuning:** `python scripts/tune_thresholds.py` (tunes on `dev+test+holdout`, never `final`).
 
 ## Evaluation & Tests
