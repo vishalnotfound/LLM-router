@@ -8,6 +8,7 @@ import pytest
 from pydantic import ValidationError
 
 from intent_router.api.schemas import BatchRouteRequest, BatchRouteResponse
+from intent_router.core.config import Settings
 from intent_router.core.schemas import SCHEMA_VERSION, ConversationContext, RouteResult, Status
 from intent_router.router.registry import IntentRegistry, RegistryError, RegistryFile
 
@@ -128,3 +129,10 @@ def test_batch_request_and_response_schemas():
     assert resp.version == SCHEMA_VERSION == "1.0" and resp.count == 1
     with pytest.raises(ValidationError):
         BatchRouteResponse(count=0, total_time_ms=1.0, results=[])
+
+
+def test_security_settings_mask_api_key():
+    s = Settings(api_key="super-secret-token", cors_origins=["http://localhost:3000"])
+    assert "super-secret-token" not in repr(s)
+    assert s.api_key.get_secret_value() == "super-secret-token"
+    assert s.cors_origins == ["http://localhost:3000"]
