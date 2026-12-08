@@ -7,18 +7,23 @@ from datetime import date
 
 import httpx
 import pytest
+from pydantic import SecretStr
 
 from intent_router.core.schemas import Status
 from intent_router.services.intent_service import BatchRouteItem, BatchTooLargeError, MessageTooLongError
 
 
-def _post_batch(app, payload):
+def _request(app, method: str, path: str, *, json=None, headers=None):
     async def _call():
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-            return await client.post("/route/batch", json=payload)
+            return await client.request(method, path, json=json, headers=headers)
 
     return asyncio.run(_call())
+
+
+def _post_batch(app, payload, headers=None):
+    return _request(app, "POST", "/route/batch", json=payload, headers=headers)
 
 
 @pytest.fixture
@@ -119,3 +124,28 @@ def test_http_route_batch_returns_503_when_not_ready():
     finally:
         if had_service:
             app.state.service = previous
+
+
+def test_api_key_protects_route_and_batch_but_not_health(api_app, service):
+    original_key = service.settings.api_key
+    service.settings.api_key = SecretStr("secret-key-123")
+    try:
+        assert _request(api_app, "GET", "/health").status_code == 200
+        no_key = _request(api_app, "POST", "/route", json={"message": "hello"})
+        assert no_key.status_code == 401 and no_key.json()["error"]["code"] == "unauthorized"
+        bad_key = _post_batch(api_app, {"requests": [{"message": "hello"}]}, headers={"X-API-Key": "wrong"})
+        assert bad_key.status_code == 401 and bad_key.json()["error"]["code"] == "unauthorized"
+
+        ok_header = _request(
+            api_app, "POST", "/route", json={"message": "hello"}, headers={"X-API-Key": "secret-key-123"}
+        )
+        assert ok_header.status_code == 200
+
+        ok_bearer = _post_batch(
+            api_app,
+            {"requests": [{"message": "hello"}]},
+            headers={"Authorization": "Bearer secret-key-123"},
+        )
+        assert ok_bearer.status_code == 200 and ok_bearer.json()["count"] == 1
+    finally:
+        service.settings.api_key = original_key
