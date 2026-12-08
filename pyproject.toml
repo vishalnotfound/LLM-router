@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "intent-router"
+version = "1.0.0"
+description = "Lightweight, local, CPU-only natural-language intent router."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.2",
+    "sentence-transformers>=3.0,<6",
+    "numpy>=1.26",
+    "pydantic>=2.6,<3",
+    "pydantic-settings>=2.2,<3",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.27",
+    "psutil>=5.9",
+]
+
+[project.scripts]
+intent-router = "intent_router.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["intent_router*"]
+
+[tool.setuptools.package-data]
+intent_router = [
+    "data/*.json",
+    "data/domains/*.json",
+    "data/eval/*.jsonl",
+    "static/*.html",
+]
