@@ -7,6 +7,7 @@ import json
 import pytest
 from pydantic import ValidationError
 
+from intent_router.api.schemas import BatchRouteRequest, BatchRouteResponse
 from intent_router.core.schemas import SCHEMA_VERSION, ConversationContext, RouteResult, Status
 from intent_router.router.registry import IntentRegistry, RegistryError, RegistryFile
 
@@ -114,3 +115,16 @@ def test_destructive_intents_require_confirmation_by_default():
     assert f.intents[0].requires_confirmation is True
     f = _file([_intent(side_effects="read")])
     assert f.intents[0].requires_confirmation is False
+
+
+def test_batch_request_and_response_schemas():
+    req = BatchRouteRequest(requests=[{"message": "Find Python jobs in Noida"}])
+    assert len(req.requests) == 1
+    with pytest.raises(ValidationError):
+        BatchRouteRequest(requests=[])
+    with pytest.raises(ValidationError):
+        BatchRouteRequest(requests=[{"message": "hi"}], extra_field=True)
+    resp = BatchRouteResponse(count=1, total_time_ms=12.5, results=[minimal_result()])
+    assert resp.version == SCHEMA_VERSION == "1.0" and resp.count == 1
+    with pytest.raises(ValidationError):
+        BatchRouteResponse(count=0, total_time_ms=1.0, results=[])
