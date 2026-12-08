@@ -16,7 +16,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from intent_router.api.routes import router
 from intent_router.core.config import get_settings
 from intent_router.core.logging import get_logger, setup_logging
-from intent_router.services.intent_service import IntentService
+from intent_router.services.intent_service import BatchTooLargeError, IntentService
 
 log = get_logger(__name__)
 
@@ -122,6 +122,11 @@ async def validation_error(request: Request, exc: RequestValidationError) -> JSO
     details = [{"loc": list(e.get("loc", [])), "msg": e.get("msg", ""), "type": e.get("type", "")}
                for e in exc.errors()]
     return _error(422, "validation_error", "Request body is invalid", details)
+
+
+@app.exception_handler(BatchTooLargeError)
+async def batch_too_large_error(request: Request, exc: BatchTooLargeError) -> JSONResponse:
+    return _error(413, "batch_too_large", str(exc))
 
 
 @app.exception_handler(StarletteHTTPException)
