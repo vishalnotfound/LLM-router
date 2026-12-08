@@ -76,6 +76,7 @@ class Settings(BaseSettings):
 
     # --- behaviour ------------------------------------------------------
     max_message_chars: int = Field(2000, ge=1, le=100_000)
+    max_batch_size: int = Field(32, ge=1, le=200)
     max_tasks: int = Field(4, ge=1, le=10)
     max_alternatives: int = Field(3, ge=0, le=10)
     enable_multi_intent: bool = True
