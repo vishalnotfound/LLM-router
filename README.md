@@ -34,6 +34,9 @@ python scripts/download_models.py        # one-time ~90 MB download (all-MiniLM-
 ```powershell
 .\run.bat
 # or: uvicorn intent_router.main:app --host 127.0.0.1 --port 8000
+# or via Docker:
+docker build -t intent-router .
+docker run --rm -p 8000:8000 intent-router
 ```
 
 - Web UI: `http://127.0.0.1:8000/`
@@ -52,6 +55,8 @@ curl.exe -s -X POST http://127.0.0.1:8000/route `
 ```powershell
 python -m intent_router.cli "Find Python jobs in Noida"
 python -m intent_router.cli --interactive        # carries ConversationContext across turns
+# or after `pip install -e .`:
+intent-router "Find Python jobs in Noida"
 ```
 
 ## Response & Context
@@ -89,7 +94,7 @@ Every `POST /route` returns a strict `RouteResult` (`extra="forbid"`):
   | `jobs.job_details` | Does this role offer visa sponsorship? | read | low |
 
   A `company` gazetteer (about 40 employers; shopping brands such as Microsoft also count) fills the `company` entity. Writing or editing cover letters and resumes stays with `document.create` / `document.rewrite`, reminders for interviews stay with `planning.schedule_event`, and employer-side requests (posting a job, searching candidates) return `unknown`. Account and billing questions (passwords, Premium) are not covered.
-- **Settings:** Copy [.env.example](.env.example) to `.env`. Key `ROUTER_*` options include `ROUTER_MODEL_NAME` (`all-MiniLM-L6-v2` or `BAAI/bge-small-en-v1.5`), `ROUTER_MAX_MESSAGE_CHARS` (`2000`), `ROUTER_MAX_BATCH_SIZE` (`32`), `ROUTER_ENABLE_MULTI_INTENT` (`true`), `ROUTER_DATE_ORDER` (`DMY`), and `ROUTER_FALLBACK` (`none` | `local_llm`).
+- **Settings:** Copy [.env.example](.env.example) to `.env`. Key `ROUTER_*` options include `ROUTER_MODEL_NAME` (`all-MiniLM-L6-v2` or `BAAI/bge-small-en-v1.5`), `ROUTER_MAX_MESSAGE_CHARS` (`2000`), `ROUTER_MAX_BATCH_SIZE` (`32`), `ROUTER_ENABLE_MULTI_INTENT` (`true`), `ROUTER_DATE_ORDER` (`DMY`), `ROUTER_FALLBACK` (`none` | `local_llm`), `ROUTER_API_KEY` (optional bearer/`X-API-Key` auth for `/route` and `/route/batch`), and `ROUTER_CORS_ORIGINS`.
 - **Threshold tuning:** `python scripts/tune_thresholds.py` (tunes on `dev+test+holdout`, never `final`).
 
 ## Evaluation & Tests
