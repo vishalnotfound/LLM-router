@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -97,6 +97,10 @@ class Settings(BaseSettings):
 
     # --- reasoning signal: which reasoning level needs the strong model ---
     reasoning_strong_from: Literal["medium", "high"] = "high"
+
+    # --- http / security ------------------------------------------------
+    api_key: SecretStr | None = None
+    cors_origins: list[str] = Field(default_factory=list)
 
     # --- logging --------------------------------------------------------
     log_level: str = "INFO"
