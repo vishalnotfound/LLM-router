@@ -32,6 +32,21 @@ def test_missing_model_disables_fallback_once(tmp_path):
     assert fb.resolve("hello", [object()]) is None  # not retried
 
 
+def test_health_reports_disabled_when_fallback_fails_to_load(service, tmp_path):
+    original_fallback = service.engine.fallback
+    original_setting = service.settings.fallback
+    try:
+        fb = LocalLLMFallback("does-not-exist/model", cache_dir=str(tmp_path))
+        service.engine.fallback = fb
+        service.settings.fallback = "local_llm"
+        assert service.health()["fallback"] == "local_llm"
+        assert fb.resolve("hello", [object()]) is None
+        assert service.health()["fallback"] == "disabled"
+    finally:
+        service.engine.fallback = original_fallback
+        service.settings.fallback = original_setting
+
+
 class StubFallback:
     name = "stub"
 
